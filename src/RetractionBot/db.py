@@ -159,10 +159,26 @@ class Database:
         item = list(cur.fetchall())
         return [Retraction(x[1], x[2], x[3], x[4], x[5], x[6], x[7]) for x in item]
 
-    def log_retraction_edit(self, timestamp, domain, page_title, orig_doi, orig_pmid):
+    def log_retraction_edit(
+        self,
+        timestamp,
+        domain,
+        page_title,
+        original_doi,
+        original_pmid,
+        *,
+        notice_doi="0",
+        notice_pmid="0",
+    ):
+        """Records that ``page_title`` was flagged because of this paper."""
         cur = self._db.cursor()
+        # Name the columns: edit_log lists retraction_doi between the DOI and
+        # the PMID of the original paper, and a positional INSERT used to put
+        # the PMID into retraction_doi.
         query = """
             INSERT INTO edit_log
+                (timestamp, domain, page_title, original_doi, retraction_doi,
+                 original_pmid, retraction_pmid)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
         """
         self._db.ping(reconnect=True)
@@ -172,10 +188,10 @@ class Database:
                 timestamp,
                 domain,
                 page_title,
-                orig_doi,
-                orig_pmid,
-                0,
-                0,
+                original_doi,
+                notice_doi,
+                original_pmid,
+                notice_pmid,
             ),
         )
         self._db.commit()
