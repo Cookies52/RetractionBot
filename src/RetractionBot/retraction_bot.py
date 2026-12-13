@@ -14,6 +14,7 @@ except ImportError:
 import mwparserfromhell
 import time
 
+from .search import search_query
 from .db import Database
 
 directory = os.path.dirname(os.path.realpath(__file__))
@@ -79,23 +80,10 @@ def run_bot():
         bot_can_run = check_bot_killswitches(site)
 
         for identifier in retracted_identifiers:
-            search_string = ""
-            time.sleep(5)  # 10s sleep between API calls.
-            original_id = identifier[0].decode("utf-8").strip()
-            original_pmid = identifier[1].decode("utf-8").strip()
-
-            logger.info("Starting processing %s - %s", original_id, original_pmid)
-            doi_valid = bool(re.match(DOI_REGEX, original_id))
-            pmid_valid = original_pmid != "0" and original_pmid != 0
-
-            if doi_valid and pmid_valid:
-                search_string = '"' + original_id + '" OR "' + original_pmid + '"'
-            elif doi_valid:
-                search_string = '"' + original_id + '"'
-            elif pmid_valid:
-                search_string = '"' + original_pmid + '"'
-            else:
+            search_string = search_query(identifier)
+            if not search_string:
                 continue
+            time.sleep(5)
 
             page_list = []
             try:
