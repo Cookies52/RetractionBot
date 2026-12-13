@@ -15,6 +15,7 @@ import mwparserfromhell
 import time
 
 from .db import Database
+from .edit_log import log_page_edits
 
 directory = os.path.dirname(os.path.realpath(__file__))
 
@@ -116,6 +117,7 @@ def run_bot():
                     continue
 
                 changes = []
+                edited_dois = set()
 
                 # Returns list of Tag objects with each cite.
                 wikitext = mwparserfromhell.parse(page_text)
@@ -181,8 +183,9 @@ def run_bot():
                                     new_code = process_item(r, template_map, field_map)
 
                                 if new_code is not None:
-                                    changes.append(r.original_doi)
                                     if not wikitext.contains(str(item) + str(new_code)):
+                                        edited_dois.add(r.original_doi)
+                                        changes.append(r)
                                         wikitext.replace(
                                             str(item), str(item) + str(new_code)
                                         )
@@ -196,7 +199,7 @@ def run_bot():
                             for r in record:
                                 new_code = process_item(r, template_map, field_map)
                                 if new_code is not None:
-                                    changes.append(r.original_pubmed)
+                                    changes.append(r)
                                     wikitext.replace(
                                         str(item), str(item) + str(new_code)
                                     )
@@ -221,9 +224,10 @@ def run_bot():
                                 new_code = process_item(r, template_map, field_map)
                                 if (
                                     new_code is not None
-                                    and r.original_doi not in changes
+                                    and r.original_doi not in edited_dois
                                 ):
-                                    changes.append(r.original_doi)
+                                    edited_dois.add(r.original_doi)
+                                    changes.append(r)
                                     wikitext.replace(
                                         str(item), str(item) + str(new_code)
                                     )
@@ -249,6 +253,7 @@ def run_bot():
                                 or r.retraction_nature == "Reinstatement"
                             ):
                                 wikitext.replace(str(raw_templates[i + 1]), "")
+                                changes.append(r)
                                 continue
                             if (
                                 r.retraction_nature is None
@@ -315,6 +320,7 @@ def run_bot():
                                 and raw_templates[i + 1] != new_code
                             ):
                                 wikitext.replace(raw_templates[i + 1], str(new_code))
+                                changes.append(in_use)
 
                 page_text = str(wikitext)
 
@@ -327,14 +333,9 @@ def run_bot():
                         "Successfully edited {page_name} with "
                         "retracted source(s).".format(page_name=wp_page.title())
                     )
-                    for x in changes:
-                        database.log_retraction_edit(
-                            datetime.datetime.now(),
-                            language + ".wikipedia.org",
-                            wp_page,
-                            x,
-                            0,
-                        )
+                    log_page_edits(
+                        database, language + ".wikipedia.org", wp_page.title(), changes
+                    )
 
 
 def process_item(record, template_map, field_map):
