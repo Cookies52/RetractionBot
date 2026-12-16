@@ -49,12 +49,18 @@ def get_crossref_retractions(database: Database):
                     item["OriginalPaperDate"], "%m/%d/%Y %H:%M"
                 )
                 try:
+                    original_doi = item["OriginalPaperDOI"].strip().lower()
+                    original_pmid = item["OriginalPaperPubMedID"].strip()
+                    original_doi_present = original_doi not in ("", "0", "unavailable")
+                    original_pmid_present = original_pmid not in ("", "0")
+                    if not (original_doi_present or original_pmid_present):
+                        continue
 
                     if (
-                        item["OriginalPaperDOI"] != 0
+                        original_doi_present
                         and not database.retracted_id_exists(item["RetractionDOI"])
                     ) or (
-                        item["OriginalPaperPubMedID"] != 0
+                        original_pmid_present
                         and not database.retracted_id_exists(item["RetractionPubMedID"])
                     ):
                         logger.info("Saving retraction to db")
