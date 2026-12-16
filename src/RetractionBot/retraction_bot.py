@@ -102,8 +102,8 @@ def run_bot():
                 page_list = pagegenerators.SearchPageGenerator(
                     search_string, namespaces=[0], site=site
                 )
-            except Exception as e:
-                logger.error(e)
+            except Exception:
+                logger.exception("Search failed for %s", search_string)
                 time.sleep(60 * 5)
                 continue
 
@@ -111,8 +111,8 @@ def run_bot():
                 page_text = ""
                 try:
                     page_text = wp_page.text
-                except Exception as e:
-                    logger.error(e)
+                except Exception:
+                    logger.exception("Could not read page %s", wp_page)
                     continue
 
                 changes = []
@@ -130,9 +130,7 @@ def run_bot():
                 num_cites_found = len(page_cites)
 
                 if num_cites_found == 0:
-                    logger.info(
-                        "Couldn't find any DOIs on page {page}.".format(page=wp_page)
-                    )
+                    logger.info("Couldn't find any DOIs on page %s.", wp_page)
                     continue
                 else:
                     logger.info("Page %s has %d dois cited", wp_page, num_cites_found)
@@ -171,13 +169,7 @@ def run_bot():
                                     and r.retraction_nature == "retraction"
                                 ):
                                     new_code = process_item(r, template_map, field_map)
-                                if (
-                                    new_code is None
-                                    and "expression of concern" in xitems
-                                    and r.retraction_nature == "expression of concern"
-                                ):
-                                    new_code = process_item(r, template_map, field_map)
-                                elif new_code is None:
+                                if new_code is None:
                                     new_code = process_item(r, template_map, field_map)
 
                                 if new_code is not None:
@@ -250,25 +242,11 @@ def run_bot():
                             ):
                                 wikitext.replace(str(raw_templates[i + 1]), "")
                                 continue
-                            if (
-                                r.retraction_nature is None
-                                or r.retraction_nature == "Retraction"
-                                and (
-                                    in_use is None
-                                    or in_use.retraction_nature != "Retraction"
-                                )
+                            if in_use is None or (
+                                r.retraction_nature
+                                in ("Retraction", "Expression of concern")
+                                and in_use.retraction_nature != "Retraction"
                             ):
-                                in_use = r
-                            elif (
-                                r.retraction_nature is None
-                                or r.retraction_nature == "Expression of concern"
-                                and (
-                                    in_use is None
-                                    or in_use.retraction_nature != "Retraction"
-                                )
-                            ):
-                                in_use = r
-                            elif r.retraction_nature is None or in_use is None:
                                 in_use = r
 
                         logger.debug("In Use item: %s", in_use)
@@ -287,14 +265,10 @@ def run_bot():
                                     .get(intentional_field)
                                     .value.strip(),
                                 )
-                            if raw_templates[i + 1].has(
-                                "pmc", ignore_empty=True
-                            ):
+                            if raw_templates[i + 1].has("pmc", ignore_empty=True):
                                 new_code.add(
                                     "pmc",
-                                    raw_templates[i + 1]
-                                    .get("pmc")
-                                    .value.strip(),
+                                    raw_templates[i + 1].get("pmc").value.strip(),
                                 )
                             if raw_templates[i + 1].has("checked", ignore_empty=True):
                                 new_code.add(
@@ -324,8 +298,8 @@ def run_bot():
                     wp_page.save(bot_settings["summary_map"][language], minor=False)
 
                     logger.info(
-                        "Successfully edited {page_name} with "
-                        "retracted source(s).".format(page_name=wp_page.title())
+                        "Successfully edited %s with retracted source(s).",
+                        wp_page.title(),
                     )
                     for x in changes:
                         database.log_retraction_edit(
@@ -374,5 +348,5 @@ def process_item(record, template_map, field_map):
 
 
 if __name__ == "__main__":
-    logger.info("Starting bot run at {dt}".format(dt=datetime.datetime.now()))
+    logger.info("Starting bot run at %s", datetime.datetime.now())
     run_bot()

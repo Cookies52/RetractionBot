@@ -1,7 +1,8 @@
-import pymysql
-import os
 import datetime
+import os
 import string
+
+import pymysql
 
 # DOIs match regardless of case, but only for A-Z (DOI Handbook 2025, section 4.3.4)
 _FOLD = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
@@ -114,10 +115,7 @@ class Database:
         cur.execute(query, (retraction_id, retraction_id))
         count_result = cur.fetchone()
 
-        if count_result[0] != 0:
-            return True
-        else:
-            return False
+        return count_result[0] != 0
 
     def get_latest_timestamp(self):
         """
@@ -183,7 +181,8 @@ class Database:
     def check_edits(self, page_title, id):
         cur = self._db.cursor()
         query = """
-            SELECT * FROM edit_log WHERE page_title=%s AND (original_doi=%s OR original_pmid=%s)
+            SELECT * FROM edit_log WHERE page_title=%s
+            AND (original_doi=%s OR original_pmid=%s)
         """
         self._db.ping(reconnect=True)
         cur.execute(query, (page_title, id, id))
