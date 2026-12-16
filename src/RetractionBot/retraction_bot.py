@@ -1,18 +1,18 @@
 import datetime
 import logging
 import os
-import pywikibot
-from pywikibot import pagegenerators
 import re
-import pywikibot.login
+import time
+
+import mwparserfromhell
+import pywikibot
 import yaml
+from pywikibot import pagegenerators
 
 try:
-    from yaml import CLoader as Loader
+    from yaml import CSafeLoader as Loader
 except ImportError:
-    from yaml import Loader
-import mwparserfromhell
-import time
+    from yaml import SafeLoader as Loader
 
 from .db import Database
 
@@ -45,9 +45,11 @@ def check_bot_killswitches(site):
         run_page = pywikibot.Page(a_site, run_page_name)
 
         if run_page.text != "yes":
-            log_text = "{run_page_name} not set to 'yes' on {lang},"
-            "not running.".format()
-            logger.error(log_text)
+            logger.error(
+                "%s not set to 'yes' on %s; not running.",
+                run_page_name,
+                a_site.code,
+            )
             return False
 
     # If we haven't returned False then everything
@@ -56,8 +58,8 @@ def check_bot_killswitches(site):
 
 
 def load_bot_settings():
-    """Returns the contents of bot_settings.yaml"""
-    with open("bot_settings.yml") as bot_settings_file:
+    """Returns the contents of bot_settings.yml"""
+    with open("bot_settings.yml", encoding="utf-8") as bot_settings_file:
         loaded_yaml = yaml.load(bot_settings_file, Loader=Loader)
     return loaded_yaml
 
@@ -86,7 +88,7 @@ def run_bot():
 
             logger.info("Starting processing %s - %s", original_id, original_pmid)
             doi_valid = bool(re.match(DOI_REGEX, original_id))
-            pmid_valid = original_pmid != "0" and original_pmid != 0
+            pmid_valid = original_pmid not in ("", "0")
 
             if doi_valid and pmid_valid:
                 search_string = '"' + original_id + '" OR "' + original_pmid + '"'
@@ -154,10 +156,11 @@ def run_bot():
                         # Process new retractions
                         if item.name.lower() in [doi_field.lower(), "doi-inline"]:
                             logger.debug("Processing doi templates")
-                            if item.has("1", ignore_empty=True):
-                                record = database.retrieve_retracted_identifier(
-                                    item.get("1").value.strip()
-                                )
+                            if not item.has("1", ignore_empty=True):
+                                continue
+                            record = database.retrieve_retracted_identifier(
+                                item.get("1").value.strip()
+                            )
                             # get list of retractions in record
                             xitems = [x.retraction_nature for x in record]
                             for r in record:
@@ -189,10 +192,11 @@ def run_bot():
 
                         if item.name.lower() == pmid_field.lower():
                             logger.debug("Processing pmid templates")
-                            if item.has("1", ignore_empty=True):
-                                record = database.retrieve_retracted_identifier(
-                                    item.get("1").value.strip()
-                                )
+                            if not item.has("1", ignore_empty=True):
+                                continue
+                            record = database.retrieve_retracted_identifier(
+                                item.get("1").value.strip()
+                            )
                             for r in record:
                                 new_code = process_item(r, template_map, field_map)
                                 if new_code is not None:
