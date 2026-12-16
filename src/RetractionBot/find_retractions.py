@@ -1,13 +1,12 @@
-import lxml.etree
-import lxml.html
-import requests
-import os
 import csv
-from .db import Database
 import datetime
 import logging
-import lxml
+import os
 
+import lxml.etree
+import requests
+
+from .db import Database
 from .retraction_bot import load_bot_settings
 
 directory = os.path.dirname(os.path.realpath(__file__))
@@ -19,10 +18,15 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
-logger.addHandler(logging.StreamHandler())
-logger.setLevel(logging.WARNING)
+console_handler = logging.StreamHandler()
+console_handler.setLevel(logging.WARNING)
+logger.addHandler(console_handler)
+logger.setLevel(logging.INFO)
 
-user_agent = "RetractionBot (https://github.com/cookies52/RetractionBot; mailto:matthewdann52@gmail.com)"
+user_agent = (
+    "RetractionBot (https://github.com/cookies52/RetractionBot; "
+    "mailto:matthewdann52@gmail.com)"
+)
 
 
 def get_crossref_retractions(database: Database):
@@ -70,17 +74,16 @@ def get_crossref_retractions(database: Database):
                         )
                     else:
                         logger.info("%s already in db", item)
-                except Exception as e:
-                    logging.warning(
-                        "Failed to write record %s to database : %s",
-                        item["Record ID"],
-                        repr(e),
+                except Exception:
+                    logger.exception(
+                        "Failed to write record %s to database",
+                        item.get("Record ID", "<unknown>"),
                     )
 
-            except Exception as e:
-                logging.exception("Error passing Item %s", item, exc_info=e)
+            except Exception:
+                logger.exception("Error processing item %s", item)
                 continue
-        logging.info("Wrote %d records to database", items_count)
+        logger.info("Wrote %d records to database", items_count)
 
 
 def get_ncbi_retractions():
