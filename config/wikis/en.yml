@@ -1,0 +1,28 @@
+template_name_map:
+  retracted: Retracted
+  expression of concern: Expression of Concern
+  erratum: Erratum
+template_field_names:
+  doi: doi
+  pmid: pmid
+  intentional: intentional
+summary_map: Flagging sources with dois highlighted by RetractionWatch
+citation_templates:
+- Cite journal
+- Cite book
+- Cite conference
+- Cite document
+- Cite encyclopedia
+- Cite interview
+- Cite magazine
+- Cite mailing list
+- Cite map
+- Cite news
+- Cite newsgroup
+- Cite press release
+- Cite report
+- Cite sign
+- Cite speech
+- Cite tech report
+- Cite thesis
+- Cite web

@@ -8,7 +8,7 @@ import datetime
 import logging
 import lxml
 
-from .retraction_bot import load_bot_settings
+from .settings import load_yaml
 
 directory = os.path.dirname(os.path.realpath(__file__))
 
@@ -98,7 +98,7 @@ def get_ncbi_retractions():
 
 
 if __name__ == "__main__":
-    bot_settings = load_bot_settings()
+    bot_settings = load_yaml()
     database = Database(bot_settings["db"])
     database.truncate_db()
 
