@@ -2,53 +2,5 @@ db:
   host: localhost # tools.db.svc.eqiad.wmflabs
   name: s54021__retractionbot
 
-template_name_map:
-  en: 
-    Retracted: Retracted
-    retraction: Retracted
-    eoc: Expression of Concern
-    erratum: Erratum
-  fr:
-    Retracted: Rétracté
-    retraction: Rétracté
-    eoc: Expression of Concern
-    erratum: Erratum
-
-template_field_names:
-  en: 
-    doi: doi
-    pmid: pmid
-    intentional: intentional
-  fr: 
-    doi: doi
-    pmid: pmid
-    intentional: intentionnel
-
-summary_map:
-  en: Flagging sources with dois highlighted by RetractionWatch
-  fr: Signalement automatique d'une publication rétractée selon [[Retraction Watch]]
-
-citation_templates:
-  en:
-    - Cite journal
-    - Cite book
-    - Cite conference
-    - Cite document
-    - Cite encyclopedia
-    - Cite interview
-    - Cite magazine
-    - Cite mailing list
-    - Cite map
-    - Cite news
-    - Cite newsgroup
-    - Cite press release
-    - Cite report
-    - Cite sign
-    - Cite speech
-    - Cite tech report
-    - Cite thesis
-    - Cite web
-  fr:
-    - Article
-    - Ouvrage
-    - Lien web
+# Load only the listed profiles from config/wikis/
+enabled_wikis: [en, fr]

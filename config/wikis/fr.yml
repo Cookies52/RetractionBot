@@ -1,0 +1,13 @@
+template_name_map:
+  retracted: Rétracté
+  expression of concern: Expression of Concern
+  erratum: Erratum
+template_field_names:
+  doi: doi
+  pmid: pmid
+  intentional: intentionnel
+summary_map: Signalement automatique d'une publication rétractée selon [[Retraction Watch]]
+citation_templates:
+- Article
+- Ouvrage
+- Lien web

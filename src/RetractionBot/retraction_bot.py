@@ -5,16 +5,11 @@ import pywikibot
 from pywikibot import pagegenerators
 import re
 import pywikibot.login
-import yaml
-
-try:
-    from yaml import CLoader as Loader
-except ImportError:
-    from yaml import Loader
 import mwparserfromhell
 import time
 
 from .db import Database
+from .settings import load_bot_settings
 
 directory = os.path.dirname(os.path.realpath(__file__))
 
@@ -53,13 +48,6 @@ def check_bot_killswitches(site):
     # If we haven't returned False then everything
     # seems to be fine, so return True.
     return True
-
-
-def load_bot_settings():
-    """Returns the contents of bot_settings.yaml"""
-    with open("bot_settings.yml") as bot_settings_file:
-        loaded_yaml = yaml.load(bot_settings_file, Loader=Loader)
-    return loaded_yaml
 
 
 def run_bot():
@@ -344,19 +332,19 @@ def process_item(record, template_map, field_map):
             "Generating Retraction template needed for DOI %s", record.original_doi
         )
         new_code = mwparserfromhell.nodes.template.Template(
-            name=template_map.get("retracted", "Retracted")
+            name=template_map["retracted"]
         )
     elif record.retraction_nature == "Expression of concern":
         logger.info("Generating EoC template needed for DOI %s", record.original_doi)
         new_code = mwparserfromhell.nodes.template.Template(
-            name=template_map.get("expression of concern", "Expression of Concern")
+            name=template_map["expression of concern"]
         )
     elif record.retraction_nature == "Correction":
         logger.info(
             "Generating Erratum template needed for DOI %s", record.original_doi
         )
         new_code = mwparserfromhell.nodes.template.Template(
-            name=template_map.get("erratum", "Erratum")
+            name=template_map["erratum"]
         )
     else:
         logger.debug("No change needed for doi %s", record.original_doi)
